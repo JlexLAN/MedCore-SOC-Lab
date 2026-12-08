@@ -1,0 +1,37 @@
+<!--
+  MedCore SOC Lab: custom Wazuh decoders for pfSense filterlog
+  File on WAZUH01: /var/ossec/etc/decoders/local_decoder.xml
+
+  pfSense filterlog lines are comma-separated. For IPv4 TCP the fields used here are:
+    rule, subrule, anchor, tracker, INTERFACE, REASON, ACTION, DIRECTION, ip version (4),
+    tos, ecn, ttl, id, offset, flags, proto id (6), proto (tcp), length,
+    SRCIP, DSTIP, SRCPORT, DSTPORT, ...
+
+  Example (RFC 5424 format, as received on UDP 514 from pfSense at 10.0.20.1):
+    1 2026-06-23T12:44:50.785255+02:00 pfSense.home.arpa filterlog 92942 - - 97,,,1780937948,em3,match,block,in,4,0x0,,53,55934,0,none,6,tcp,44,10.0.30.100,10.0.10.10,48864,139,0,S,1553013842,,1024,,mss
+-->
+
+<!--
+  Version 1: BSD syslog format (pfSense default), copied from images/pfsense/decoder-first-version.jpg
+-->
+<decoder name="pfsense-filterlog">
+  <program_name>^filterlog$</program_name>
+</decoder>
+
+<decoder name="pfsense-filtering-ipv4-tcp">
+  <parent>pfsense-filterlog</parent>
+  <prematch type="pcre2">^[^,]+,</prematch>
+  <regex type="pcre2">^(?:[^,]*,){4}([^,]+),([^,]+),(pass|block),(in|out),4,(?:[^,]*,){6}6,tcp,[^,]*,([^,]+),([^,]+),(\d+),(\d+)</regex>
+  <order>interface,reason,action,direction,srcip,dstip,srcport,dstport</order>
+</decoder>
+
+<!--
+  Version 2: RFC 5424 format (Status > System Logs > Settings > Log Message Format).
+  The alerts show this decoder name and the same eight fields. The regex below is my
+  rebuild of it from the field layout above, not a copy of the live file.
+-->
+<decoder name="pfsense-rfc5424-ipv4-tcp">
+  <prematch type="pcre2">^1 \S+ \S+ filterlog \d+ </prematch>
+  <regex type="pcre2">filterlog \d+ - - (?:[^,]*,){4}([^,]+),([^,]+),(pass|block),(in|out),4,(?:[^,]*,){6}6,tcp,[^,]*,([^,]+),([^,]+),(\d+),(\d+)</regex>
+  <order>interface,reason,action,direction,srcip,dstip,srcport,dstport</order>
+</decoder>

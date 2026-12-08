@@ -1,0 +1,13 @@
+<!--
+  WAZUH01 manager: /var/ossec/etc/ossec.conf
+  Accept syslog from pfSense. The OPT1 (server) interface 10.0.20.1 is the address the
+  logs arrive from, as the tcpdump in images/pfsense/tcpdump-syslog-arriving.jpg shows.
+  Restart afterwards:  sudo systemctl restart wazuh-manager
+  Check traffic:       sudo tcpdump -ni any -A 'udp port 514'
+-->
+<remote>
+  <connection>syslog</connection>
+  <port>514</port>
+  <protocol>udp</protocol>
+  <allowed-ips>10.0.20.1</allowed-ips>
+</remote>

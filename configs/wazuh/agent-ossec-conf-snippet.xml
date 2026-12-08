@@ -1,0 +1,26 @@
+<!--
+  Windows agent (CLIENT01 and DC1): C:\Program Files (x86)\ossec-agent\ossec.conf
+  These <localfile> blocks sit inside <ossec_config>. Restart the "Wazuh" service after editing.
+-->
+
+<!--
+  Windows Security log. This is the default query shipped with the agent: it drops several
+  noisy event IDs, including 5152 and 5157 (Windows Filtering Platform drops).
+  Rules 100110 and 100111 depend on 5152 and 5157, so remove those two IDs from the
+  exclusion list (and enable "Audit Filtering Platform Packet Drop" and
+  "Audit Filtering Platform Connection") before testing the port-scan detection.
+-->
+<localfile>
+  <location>Security</location>
+  <log_format>eventchannel</log_format>
+  <query>Event/System[EventID != 5145 and EventID != 5156 and EventID != 5447 and
+    EventID != 4656 and EventID != 4658 and EventID != 4663 and EventID != 4660 and
+    EventID != 4670 and EventID != 4690 and EventID != 4703 and EventID != 4907 and
+    EventID != 5152 and EventID != 5157]</query>
+</localfile>
+
+<!-- Added: Sysmon operational log, so process, network and file events reach the manager -->
+<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>
